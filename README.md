@@ -72,8 +72,8 @@ Student-Management-System/
 
 ## 👨‍💻 Author
 
-**Your Name**  
-Email: your.email@example.com  
+**Gollakoti Lakshmi Prasanna**  
+Email: lakshmigollakotti2006@gmail.com  
 GitHub: [https://github.com/prasannagollakoti](https://github.com/prasannagollakoti)
 
 ---
