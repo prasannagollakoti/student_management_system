@@ -5,6 +5,8 @@
 #include <vector>
 #include <iomanip>
 #include <algorithm>
+#include <limits>
+
 using namespace std;
 
 struct Student {
@@ -22,7 +24,7 @@ struct Student {
 // Global vector for all students
 vector<Student> students;
 
-// Load students once from file
+// Load students from file
 void loadStudents() {
     ifstream fin("students.txt");
     string line;
@@ -74,29 +76,21 @@ void addStudent() {
     }
 
     cin.ignore();
-    cout << "Enter Name: ";
-    getline(cin, s.name);
-    cout << "Enter Course: ";
-    getline(cin, s.course);
-    cout << "Enter Marks: ";
-    cin >> s.marks; cin.ignore();
-    cout << "Enter Email: ";
-    getline(cin, s.email);
-    cout << "Enter Phone: ";
-    getline(cin, s.phone);
-    cout << "Enter Year: ";
-    cin >> s.year;
-    cout << "Enter Age: ";
-    cin >> s.age; cin.ignore();
-    cout << "Enter Gender (M/F/O): ";
-    getline(cin, s.gender);
+    cout << "Enter Name: "; getline(cin, s.name);
+    cout << "Enter Course: "; getline(cin, s.course);
+    cout << "Enter Marks: "; cin >> s.marks; cin.ignore();
+    cout << "Enter Email: "; getline(cin, s.email);
+    cout << "Enter Phone: "; getline(cin, s.phone);
+    cout << "Enter Year: "; cin >> s.year; cin.ignore();
+    cout << "Enter Age: "; cin >> s.age; cin.ignore();
+    cout << "Enter Gender (M/F/O): "; getline(cin, s.gender);
 
     students.push_back(s);
     saveStudents();
     cout << "✅ Student Added!\n";
 }
 
-// Display Students in Table
+// Display Students
 void displayStudents() {
     if (students.empty()) {
         cout << "❌ No Records Found!\n";
@@ -128,7 +122,7 @@ void displayStudents() {
     }
 }
 
-// Search Student by Roll No
+// Search by Roll No
 void searchStudent(int rollNo) {
     for (auto &s : students) {
         if (s.rollNo == rollNo) {
@@ -144,7 +138,7 @@ void searchStudent(int rollNo) {
     cout << "❌ Student Not Found!\n";
 }
 
-// Search Student by Name (partial match)
+// Search by Name (partial match)
 void searchByName(string keyword) {
     bool found = false;
     cout << "\n🔍 Search Results for \"" << keyword << "\":\n";
@@ -161,20 +155,56 @@ void searchByName(string keyword) {
     if (!found) cout << "❌ No student found with that name.\n";
 }
 
-// Update Student
+// Update Student (Selective Update)
 void updateStudent(int rollNo) {
     for (auto &s : students) {
         if (s.rollNo == rollNo) {
-            cout << "Enter New Name: "; getline(cin, s.name);
-            cout << "Enter New Course: "; getline(cin, s.course);
-            cout << "Enter New Marks: "; cin >> s.marks; cin.ignore();
-            cout << "Enter New Email: "; getline(cin, s.email);
-            cout << "Enter New Phone: "; getline(cin, s.phone);
-            cout << "Enter New Year: "; cin >> s.year; cin.ignore();
-            cout << "Enter New Age: "; cin >> s.age; cin.ignore();
-            cout << "Enter New Gender: "; getline(cin, s.gender);
+            string input;
+
+            cout << "Updating student with Roll No: " << s.rollNo << endl;
+
+            // Name
+            cout << "Current Name: " << s.name << "\nNew Name (Enter to keep): ";
+            getline(cin, input);
+            if (!input.empty()) s.name = input;
+
+            // Course
+            cout << "Current Course: " << s.course << "\nNew Course (Enter to keep): ";
+            getline(cin, input);
+            if (!input.empty()) s.course = input;
+
+            // Marks
+            cout << "Current Marks: " << s.marks << "\nNew Marks (Enter to keep): ";
+            getline(cin, input);
+            if (!input.empty()) s.marks = stoi(input);
+
+            // Email
+            cout << "Current Email: " << s.email << "\nNew Email (Enter to keep): ";
+            getline(cin, input);
+            if (!input.empty()) s.email = input;
+
+            // Phone
+            cout << "Current Phone: " << s.phone << "\nNew Phone (Enter to keep): ";
+            getline(cin, input);
+            if (!input.empty()) s.phone = input;
+
+            // Year
+            cout << "Current Year: " << s.year << "\nNew Year (Enter to keep): ";
+            getline(cin, input);
+            if (!input.empty()) s.year = stoi(input);
+
+            // Age
+            cout << "Current Age: " << s.age << "\nNew Age (Enter to keep): ";
+            getline(cin, input);
+            if (!input.empty()) s.age = stoi(input);
+
+            // Gender
+            cout << "Current Gender: " << s.gender << "\nNew Gender (Enter to keep): ";
+            getline(cin, input);
+            if (!input.empty()) s.gender = input;
+
             saveStudents();
-            cout << "✅ Student Updated!\n";
+            cout << "✅ Student Updated Successfully!\n";
             return;
         }
     }
@@ -202,36 +232,27 @@ void sortStudents(bool byMarks) {
         cout << "❌ No Records Found!\n";
         return;
     }
-
     if (byMarks) {
-        sort(students.begin(), students.end(), [](Student &a, Student &b) {
-            return a.marks > b.marks;
-        });
+        sort(students.begin(), students.end(), [](Student &a, Student &b){ return a.marks > b.marks; });
         cout << "\n--- Students Sorted by Marks ---\n";
     } else {
-        sort(students.begin(), students.end(), [](Student &a, Student &b) {
-            return a.rollNo < b.rollNo;
-        });
+        sort(students.begin(), students.end(), [](Student &a, Student &b){ return a.rollNo < b.rollNo; });
         cout << "\n--- Students Sorted by Roll No ---\n";
     }
     displayStudents();
 }
 
-// Show Statistics (Topper, Average)
+// Show Statistics
 void showStatistics() {
-    if (students.empty()) {
-        cout << "❌ No Records Found!\n";
-        return;
-    }
+    if(students.empty()){ cout << "❌ No Records Found!\n"; return; }
 
     int totalMarks = 0;
     Student topper = students[0];
 
-    for (auto &s : students) {
+    for(auto &s : students){
         totalMarks += s.marks;
-        if (s.marks > topper.marks) topper = s;
+        if(s.marks > topper.marks) topper = s;
     }
-
     double avg = (double)totalMarks / students.size();
 
     cout << "\n📊 Statistics:\n";
@@ -240,11 +261,11 @@ void showStatistics() {
     cout << "Topper: " << topper.name << " (" << topper.marks << " marks)\n";
 }
 
-// Export Students to CSV
+// Export CSV
 void exportCSV() {
     ofstream fout("students_export.csv");
     fout << "RollNo,Name,Course,Marks,Email,Phone,Year,Age,Gender\n";
-    for (auto &s : students) {
+    for(auto &s: students){
         fout << s.rollNo << "," << s.name << "," << s.course << "," << s.marks
              << "," << s.email << "," << s.phone << "," << s.year << "," << s.age
              << "," << s.gender << endl;
@@ -254,42 +275,30 @@ void exportCSV() {
 }
 
 int main() {
-    loadStudents(); // Load at start
+    loadStudents();
     int choice;
     do {
         cout << "\n==== Student Management System ====\n";
-        cout << "1. Add Student\n";
-        cout << "2. View Students\n";
-        cout << "3. Search Student by Roll No\n";
-        cout << "4. Search Student by Name\n";
-        cout << "5. Update Student\n";
-        cout << "6. Delete Student\n";
-        cout << "7. Sort by Roll No\n";
-        cout << "8. Sort by Marks\n";
-        cout << "9. Show Statistics\n";
-        cout << "10. Export to CSV\n";
-        cout << "11. Exit\n";
+        cout << "1. Add Student\n2. View Students\n3. Search by Roll No\n4. Search by Name\n";
+        cout << "5. Update Student\n6. Delete Student\n7. Sort by Roll No\n8. Sort by Marks\n";
+        cout << "9. Show Statistics\n10. Export to CSV\n11. Exit\n";
         cout << "Enter choice: ";
         cin >> choice; cin.ignore();
 
-        switch(choice) {
+        switch(choice){
             case 1: addStudent(); break;
             case 2: displayStudents(); break;
             case 3: {
-                int r; cout << "Enter Roll No: "; cin >> r; cin.ignore();
-                searchStudent(r); break;
+                int r; cout << "Enter Roll No: "; cin >> r; cin.ignore(); searchStudent(r); break;
             }
             case 4: {
-                string name; cout << "Enter Name to Search: "; getline(cin, name);
-                searchByName(name); break;
+                string name; cout << "Enter Name to Search: "; getline(cin,name); searchByName(name); break;
             }
             case 5: {
-                int r; cout << "Enter Roll No to Update: "; cin >> r; cin.ignore();
-                updateStudent(r); break;
+                int r; cout << "Enter Roll No to Update: "; cin >> r; cin.ignore(); updateStudent(r); break;
             }
             case 6: {
-                int r; cout << "Enter Roll No to Delete: "; cin >> r; cin.ignore();
-                deleteStudent(r); break;
+                int r; cout << "Enter Roll No to Delete: "; cin >> r; cin.ignore(); deleteStudent(r); break;
             }
             case 7: sortStudents(false); break;
             case 8: sortStudents(true); break;
